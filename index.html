@@ -41,13 +41,14 @@ h1,h2,h3{font-family:var(--h);line-height:1.15;font-weight:800}
 .nav{display:flex;gap:6px;font-size:14px}
 .nav a{padding:8px 14px;border-radius:10px;color:var(--muted);transition:.3s}
 .nav a:hover{color:var(--cream);background:rgba(234,246,253,.06)}
-.st{margin-inline-start:auto;display:flex;align-items:center;gap:9px;padding:8px 16px;border-radius:12px;font:600 13px var(--b);border:1px solid;transition:all .5s var(--e)}
+.st{margin-inline-start:auto;display:flex;align-items:center;justify-content:center;gap:9px;min-width:124px;height:40px;padding:0 16px;border-radius:12px;font:600 13px/1 var(--b);white-space:nowrap;border:1px solid;transition:color .5s,background .5s,border-color .5s,box-shadow .5s}
+.st b{flex:none}
 .st b{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor;position:relative}
 .st b::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid currentColor;animation:ping 1.5s ease-out infinite}
 @keyframes ping{to{transform:scale(2.6);opacity:0}}
 .st span{color:var(--cream)}
-.st.on{color:var(--gr);border-color:rgba(25,195,125,.5);background:rgba(25,195,125,.12);box-shadow:0 0 26px rgba(25,195,125,.35)}
-.st.off{color:var(--red);border-color:rgba(255,75,75,.5);background:rgba(255,75,75,.12);box-shadow:0 0 26px rgba(255,75,75,.35)}
+.st.is-on{color:var(--gr);border-color:rgba(25,195,125,.5);background:rgba(25,195,125,.12);box-shadow:0 0 26px rgba(25,195,125,.35)}
+.st.is-off{color:var(--red);border-color:rgba(255,75,75,.5);background:rgba(255,75,75,.12);box-shadow:0 0 26px rgba(255,75,75,.35)}
 .st.pop{animation:pop .5s var(--e)}@keyframes pop{40%{transform:scale(1.08)}}
 
 /* أزرار */
@@ -83,6 +84,7 @@ h1 .sw.x{opacity:0;transform:translateY(14px)}
 .nums div{padding:14px 26px}
 .nums div+div{border-inline-start:1px solid var(--line)}
 .nums b{display:block;font:700 26px var(--m);direction:ltr;text-align:right}
+.nums b.ar{font:800 24px/1.35 var(--h);direction:rtl;color:var(--or)}
 .nums span{font-size:12px;color:var(--muted)}
 
 /* البوليصة */
@@ -238,7 +240,7 @@ h1 .sw.x{opacity:0;transform:translateY(14px)}
   .cps{grid-template-columns:1fr 1fr}
 }
 @media(max-width:640px){
-  .nav{display:none}.top{top:8px}.bar{height:56px}
+  .nav{display:none}.top{top:8px}.bar{height:56px}.st{min-width:104px;height:36px;padding:0 12px;font-size:12px}
   .hero{padding-top:100px;min-height:auto}
   .nums{width:100%}.nums div{flex:1;padding:12px 14px}.spot{display:none}
   .wb{transform:none}.fc1{left:6px}.fc2{right:6px}
@@ -266,7 +268,7 @@ h1 .sw.x{opacity:0;transform:translateY(14px)}
   <div class="w"><div class="bar">
     <a href="#" class="logo"><img class="lgimg" src="assets/logo-dark.png" alt="EVEREST"></a>
     <nav class="nav"><a href="track.html" style="color:var(--or)">تتبّع شحنتك</a><a href="#trip">إزاي بنشتغل</a><a href="#services">خدماتنا</a><a href="#join">اشترك</a><a href="#office">مكتبنا</a></nav>
-    <div class="st on" id="st"><b></b><span>مفتوح الآن</span></div>
+    <div class="st is-on" id="st"><b></b><span>مفتوح الآن</span></div>
   </div></div>
 </header>
 
@@ -285,7 +287,7 @@ h1 .sw.x{opacity:0;transform:translateY(14px)}
         <a href="track.html" class="btn gh">تتبّع شحنتك</a>
       </div>
       <div class="nums">
-        <div><b>باب↔باب</b><span>توصيل لحد عندك</span></div>
+        <div><b class="ar">لحد بابك</b><span>استلام وتسليم من الباب</span></div>
         <div><b data-n="24" data-s="h">0</b><span>متوسط التوصيل</span></div>
         <div><b data-n="98" data-s="%">0</b><span>في المعاد</span></div>
       </div>
@@ -309,7 +311,7 @@ h1 .sw.x{opacity:0;transform:translateY(14px)}
         <div class="wbf"><div class="bc" id="bc"></div><div class="cod">COD · PAID</div></div>
         <div class="stamp" id="stamp">اتسلّمت<br>✓</div>
       </div>
-      <div class="fc fc1"><i>₤</i>تحصيل عند الاستلام</div>
+      <div class="fc fc1"><i style="font-family:var(--h)">ج</i>تحصيل عند الاستلام</div>
       <div class="fc fc2"><i>●</i>تتبّع لحظي</div>
     </div>
   </div>
@@ -430,7 +432,7 @@ const CONFIG = {
   address: "العنوان هيتحط هنا",
   map: "Cairo, Egypt",                 // اسم المكان أو إحداثيات "30.04,31.23"
   hoursText: "كلّمنا كول أو واتساب: 01028687570",
-  demo: true,                          // true = يتبدّل كل 5 ثواني. false = حسب المواعيد تحت
+  demo: false,                         // true = يتبدّل كل 5 ثواني (للعرض بس). false = حسب المواعيد تحت
   schedule: {0:[10,22],1:[10,22],2:[10,22],3:[10,22],4:[10,22],5:null,6:[10,22]} // 0 = الأحد
 };
 
@@ -445,7 +447,7 @@ $("#yr").textContent = new Date().getFullYear();
 
 /* مفتوح / مغلق */
 const ST = $("#st");
-function setOpen(o){ ST.className = "st " + (o ? "on" : "off"); void ST.offsetWidth; ST.classList.add("pop"); ST.querySelector("span").textContent = o ? "مفتوح الآن" : "مغلق الآن"; }
+function setOpen(o){ ST.className = "st " + (o ? "is-on" : "is-off"); void ST.offsetWidth; ST.classList.add("pop"); ST.querySelector("span").textContent = o ? "مفتوح الآن" : "مغلق الآن"; }
 const openNow = () => { const d = new Date(), s = CONFIG.schedule[d.getDay()], h = d.getHours() + d.getMinutes()/60; return !!s && h >= s[0] && h < s[1]; };
 if (CONFIG.demo) { let o = true; setOpen(o); setInterval(() => setOpen(o = !o), 5000); }
 else { setOpen(openNow()); setInterval(() => setOpen(openNow()), 30000); }

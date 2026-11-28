@@ -689,6 +689,20 @@ function boot2(user) { ME = user; RATES = user.rates || []; store.set(MEKEY, JSO
   try { const u = await call("me", {}); if (!cached) boot2(u); else { store.set(MEKEY, JSON.stringify(u)); RATES = u.rates || RATES; } }
   catch (e) { if (!TOKEN) return; if (!cached) showLogin(); }
 })();
+
+/* تحديث لحظي: أي تغيير من جهاز تاني (مندوب سلّم، موظف سجّل شحنة) يظهر هنا لوحده */
+let SYNC_T = null;
+window.addEventListener("everest-sync", () => {
+  clearTimeout(SYNC_T);
+  SYNC_T = setTimeout(() => {
+    if (!ME || !CUR || !LIVE_VIEWS.includes(CUR) || $("#ov") || FRESH) return;
+    if (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    const y = window.scrollY, h = $("#main") ? $("#main").offsetHeight : 0;
+    if ($("#main")) $("#main").style.minHeight = h + "px";
+    cclear(); FRESH = true;
+    VIEWS[CUR](...CUR_ARGS).catch(() => {}).finally(() => { FRESH = false; window.scrollTo(0, y); if ($("#main")) $("#main").style.minHeight = ""; });
+  }, 800);
+});
 </script>
 </body>
 </html>

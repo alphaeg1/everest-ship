@@ -143,17 +143,25 @@
       var o = RAW = RAW || {}; for (var i = 0; i < parts.length - 1; i++) { if (!o[parts[i]] || typeof o[parts[i]] !== 'object') o[parts[i]] = {}; o = o[parts[i]]; }
       if (data === null) delete o[parts[parts.length - 1]]; else o[parts[parts.length - 1]] = data;
     }
+    var listening = false, dirty = false, flushT = null, loadP = null;
+    function flush() { if (flushT) { clearTimeout(flushT); flushT = null; } if (!dirty) return; dirty = false; rebuild(); loaded = true; try { window.dispatchEvent(new Event('everest-sync')); } catch (x) {} }
+    function stopListen() { listening = false; if (es) { es.close(); es = null; } }
     function listen() {
-      if (es || typeof EventSource === 'undefined') return;
+      if (listening || typeof EventSource === 'undefined') return;
+      listening = true;                                   // one live connection only
       token().then(function (t) {
+        if (!listening) return;
         es = new EventSource(URL + '/db.json?auth=' + t);
-        function on(kind) { return function (e) { try { var m = JSON.parse(e.data); if (kind === 'put') setAt(m.path, m.data); else for (var k in m.data) setAt(m.path.replace(/\/$/, '') + '/' + k, m.data[k]); rebuild(); loaded = true; window.dispatchEvent(new Event('everest-sync')); } catch (x) {} }; }
+        function on(kind) { return function (e) { try { var m = JSON.parse(e.data); if (!m) return; if (kind === 'put') setAt(m.path, m.data); else for (var k in m.data) setAt(m.path.replace(/\/$/, '') + '/' + k, m.data[k]); dirty = true; if (!flushT) flushT = setTimeout(flush, 250); } catch (x) {} }; }
         es.addEventListener('put', on('put')); es.addEventListener('patch', on('patch'));
-        function restart() { if (es) es.close(); es = null; loaded = false; setTimeout(function () { if (sess()) listen(); }, 3000); }
+        function restart() { stopListen(); setTimeout(function () { if (sess()) listen(); }, 3000); }
         es.addEventListener('auth_revoked', restart); es.addEventListener('cancel', restart); es.onerror = function () { if (es && es.readyState === 2) restart(); };
-      }).catch(function () {});
+      }).catch(function () { listening = false; });
     }
-    async function ready() { if (!loaded) { RAW = (await rget('db', true)) || {}; rebuild(); loaded = true; } listen(); }
+    async function ready() {
+      if (!loaded) { if (!loadP) loadP = rget('db', true).then(function (d) { RAW = d || {}; rebuild(); loaded = true; }).finally(function () { loadP = null; }); await loadP; }
+      flush(); listen();
+    }
 
     // ----- public tracking tree (masked info only) -----
     function pubPatch(codes, oldPhones, patch) {
@@ -191,7 +199,7 @@
       var un = uname(b.username), h = await sha(un), v = await rget('logins/' + h);
       if (!v) throw new Error('اسم المستخدم أو الباسورد غلط');
       var j = await idt('signInWithPassword', { email: email(h, v), password: String(b.password || ''), returnSecureToken: true });
-      setSess(toSess(j, { h: h, v: v })); loaded = false; if (es) { es.close(); es = null; }
+      setSess(toSess(j, { h: h, v: v })); loaded = false; stopListen();
       var link = await rget('uids/' + j.localId, true).catch(function () { return null; });
       if (!link) { setSess(null); throw new Error('الحساب موقوف'); }
       await ready();
@@ -244,7 +252,7 @@
         if (a === 'login') return { ok: true, data: await cloudLogin(b) };
         await ready();
         var u = auth(b.token);
-        if (a === 'logout') { delToken(b.token); setSess(null); if (es) { es.close(); es = null; } loaded = false; return { ok: true, data: true }; }
+        if (a === 'logout') { delToken(b.token); setSess(null); stopListen(); loaded = false; return { ok: true, data: true }; }
         if (a === 'changePassword') return { ok: true, data: await changePassword(u, b) };
         if (a === 'saveUser') return await saveUser(u, b);
         var res = handle(b);
