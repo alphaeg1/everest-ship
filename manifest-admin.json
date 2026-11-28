@@ -1,0 +1,32 @@
+{
+ "id": "everest-admin",
+ "name": "إيفرست — الإدارة والمحاسبة",
+ "short_name": "إيفرست إدارة",
+ "description": "لوحة إدارة شركة إيفرست للشحن",
+ "start_url": "admin.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "dir": "rtl",
+ "lang": "ar",
+ "background_color": "#13254A",
+ "theme_color": "#13254A",
+ "icons": [
+  {
+   "src": "assets/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "assets/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "assets/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
